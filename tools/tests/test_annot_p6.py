@@ -49,7 +49,9 @@ class Polish(unittest.TestCase):
         self.assertEqual(self.errs, [])
     def test_writing_space_add_switch_resize_fold_remove_persist_and_backup(self):
         pg = self.page(); cid, sel = self.open_card(pg); self.assertEqual(pg.locator(sel + ' > .an-ws').count(), 0)
-        pg.evaluate("s=>document.querySelector(s).scrollIntoView({block:'center'})", sel); pg.wait_for_timeout(150)
+        # instant, not the page's smooth scroll: on slow CI runners a 150 ms wait caught the smooth scroll mid-way, so the
+        # viewport centre (where the writing-space button looks for its answer) was still on the chapter bar
+        pg.evaluate("s=>document.querySelector(s).scrollIntoView({block:'center',behavior:'instant'})", sel); pg.wait_for_timeout(150)
         pg.click('#an-bar [data-a=ws]'); pg.wait_for_selector(sel + ' > .an-ws'); self.assertEqual(pg.get_attribute(sel + ' > .an-ws', 'data-t'), 'ruled')
         h0 = pg.evaluate("s=>document.querySelector(s+' > .an-ws .an-wsa').clientHeight", sel)
         pg.click(sel + ' > .an-ws .an-seg button[data-t=grid]'); self.assertEqual(pg.get_attribute(sel + ' > .an-ws', 'data-t'), 'grid')
